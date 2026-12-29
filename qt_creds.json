@@ -1,19 +1,9 @@
 {
-  "api": {
-    "success": true,
-    "result": {
-      "id": "2eaf84aa-6067-49be-85a8-c356068ff164",
-      "name": "qt-KOdT0mgLDpo6b9DPPwI3xyYjEoreHIv8",
-      "hostname": "song-roster-continuing-mistress.trycloudflare.com",
-      "account_tag": "5ab4e9dfbd435d24068829fda0077963",
-      "secret": "UlDX6Z9PoFxGGSDbbmIE0LKXu9NrMB6CUHivNoFLteg="
-    },
-    "errors": []
-  },
   "cred": {
     "AccountTag": "5ab4e9dfbd435d24068829fda0077963",
-    "TunnelSecret": "UlDX6Z9PoFxGGSDbbmIE0LKXu9NrMB6CUHivNoFLteg=",
-    "TunnelID": "2eaf84aa-6067-49be-85a8-c356068ff164"
+    "TunnelSecret": "Jh3Lr27BNyPMZCyWcp+bzkgdMntEPPLJwwoTF8hqf/w=",
+    "TunnelID": "d225307d-55cc-4f3a-844e-be5f7e5f45ba"
   },
-  "url": "song-roster-continuing-mistress.trycloudflare.com"
+  "hostname": "advantages-conceptual-sticky-mines.trycloudflare.com",
+  "url": "https://advantages-conceptual-sticky-mines.trycloudflare.com"
 }
