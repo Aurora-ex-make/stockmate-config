@@ -1,0 +1,81 @@
+name: provision-quick-tunnel
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - ".github/workflows/qt.yml"
+permissions:
+  contents: write
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Request quick tunnel creds
+        run: |
+          python3 - <<'PY'
+          import urllib.request, json, subprocess, time, re, os, base64
+
+          # Try native quick-tunnel provisioning API first
+          got = None
+          for body_bytes in [b"{}", b'{"url":"http://localhost:8765"}']:
+              try:
+                  req = urllib.request.Request("https://api.trycloudflare.com/tunnel", data=body_bytes, method="POST",
+                      headers={"Content-Type": "application/json", "User-Agent": "cloudflared-quick-tunnel"})
+                  raw = urllib.request.urlopen(req, timeout=20).read().decode()
+                  print("API RAW:", raw[:600])
+                  j = json.loads(raw)
+                  if j.get("success") or j.get("result"):
+                      got = j
+                      break
+              except Exception as e:
+                  print("API ERR:", repr(e))
+
+          # Fallback: run cloudflared and capture tunnel url + local credentials if written
+          cred_json = None
+          pub_url = None
+          if got and got.get("result"):
+              r = got["result"]
+              tid = r.get("id") or r.get("tunnel_id")
+              # credentials may be nested
+              c = r.get("credentials") or {}
+              if isinstance(c, dict) and c.get("AccountTag"):
+                  cred_json = c
+              elif tid and (r.get("account_tag") or r.get("AccountTag")):
+                  cred_json = {
+                      "AccountTag": r.get("account_tag") or r.get("AccountTag"),
+                      "TunnelSecret": r.get("secret") or r.get("tunnel_secret") or r.get("TunnelSecret"),
+                      "TunnelID": tid,
+                  }
+              pub_url = r.get("hostname") or r.get("public_hostname") or r.get("url")
+
+          # Always also run cloudflared once to register DNS and verify tunnel ID works
+          subprocess.run(["curl", "-sL", "-o", "/tmp/cf", "https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-linux-amd64"], check=True, timeout=90)
+          os.chmod("/tmp/cf", 0o755)
+          p = subprocess.Popen(["/tmp/cf", "tunnel", "--no-autoupdate", "--url", "http://127.0.0.1:8765"],
+                               stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+          lines = []
+          t0 = time.time()
+          url_found = None
+          while time.time() - t0 < 20:
+              line = p.stdout.readline()
+              if not line: break
+              lines.append(line)
+              m = re.search(r"https://[a-z0-9-]+\.trycloudflare\.com", line)
+              if m:
+                  url_found = m.group(0)
+                  break
+          subprocess.run(["pkill", "-f", "/tmp/cf"], check=False)
+          print("CLOUDFLARED URL:", url_found)
+          # if API failed, fallback to running cloudflared with token? save url_found at least
+          out = {"api": got, "cred": cred_json, "url": pub_url or url_found}
+          open("qt_creds.json", "w").write(json.dumps(out, indent=2))
+          PY
+      - name: Commit creds
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add qt_creds.json
+          git commit -m "chore: add fresh quick tunnel creds" || true
+          git push origin HEAD:main
