@@ -1,0 +1,19 @@
+{
+  "api": {
+    "success": true,
+    "result": {
+      "id": "2eaf84aa-6067-49be-85a8-c356068ff164",
+      "name": "qt-KOdT0mgLDpo6b9DPPwI3xyYjEoreHIv8",
+      "hostname": "song-roster-continuing-mistress.trycloudflare.com",
+      "account_tag": "5ab4e9dfbd435d24068829fda0077963",
+      "secret": "UlDX6Z9PoFxGGSDbbmIE0LKXu9NrMB6CUHivNoFLteg="
+    },
+    "errors": []
+  },
+  "cred": {
+    "AccountTag": "5ab4e9dfbd435d24068829fda0077963",
+    "TunnelSecret": "UlDX6Z9PoFxGGSDbbmIE0LKXu9NrMB6CUHivNoFLteg=",
+    "TunnelID": "2eaf84aa-6067-49be-85a8-c356068ff164"
+  },
+  "url": "song-roster-continuing-mistress.trycloudflare.com"
+}
